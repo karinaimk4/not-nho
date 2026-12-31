@@ -4,7 +4,17 @@ const INIT = { done: {}, free: false, miss: {}, best: {}, streak: 0, last: '', b
 let S;
 try { S = { ...INIT, ...JSON.parse(localStorage.getItem('notnho') || '{}') }; } catch (e) { S = { ...INIT }; }
 if (!S.gift) { S.gift = 1; S.bags++; } // tặng 1 bịch để thử kéo thả
-const save = () => { try { localStorage.setItem('notnho', JSON.stringify(S)); } catch (e) { /* chế độ ẩn danh */ } };
+// S.act: lần cuối thật sự chơi với mèo (không tính lúc nó tự đói), để biết máy nào có bản mới hơn
+if (!S.act) S.act = S.last || S.love !== INIT.love ? S.at : 0; // data có từ trước khi có đồng bộ
+const keyOf = () => [[S.bags, S.love, S.tray, S.name, S.streak, S.last, S.med], S.miss, [S.done, S.best]].map(x => JSON.stringify(x));
+let keys = keyOf();
+const saveLocal = () => { keys = keyOf(); try { localStorage.setItem('notnho', JSON.stringify(S)); } catch (e) { /* chế độ ẩn danh */ } };
+const save = () => {
+  const [pet, miss, done] = keyOf().map((k, i) => k !== keys[i]);
+  if (pet) S.act = Math.max(Date.now(), S.act + 1);
+  if (miss) S.missAt = Math.max(Date.now(), (S.missAt || 0) + 1);
+  saveLocal(); if (pet || miss || done) markDirty();
+};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // ---- Sức khỏe: cân nặng đổi theo số giờ no hoặc đói ----
 function tick() {
@@ -48,6 +58,7 @@ function route() {
   view = r; V = {};
   if (r === 'lesson' && ORDER.includes(a) && isOpen(a)) { const l = lesson(a); V = { id: a, l, i: 0 }; if (l.test) startQuiz(); else view = 'lesson'; }
   else if (r === 'practice') V = { lv: S.lv ?? 0, clef: S.clef || 't', timed: false, names: S.names !== false };
+  else if (r === 'account' && VIEWS.account) V = {};
   else if (r === 'pet') V = { ex: idleEx(), say: '' };
   else { view = 'home'; const n = nextId(); V = { ch: a && COURSE[a] ? +a : n ? +n.split('-')[0] : 0 }; }
   if (view === 'practice') newPassage(true);
