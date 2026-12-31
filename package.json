@@ -1,0 +1,23 @@
+{
+  "name": "not-nho",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "icons": "node tools/icons.mjs",
+    "build": "node tools/build.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@fontsource/be-vietnam-pro": "^6.0.2",
+    "@fontsource/handjet": "^6.0.2",
+    "@fontsource/noto-music": "^6.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "sharp": "^0.35.6"
+  }
+}
